@@ -7,13 +7,13 @@ CocoonFS vTPM image (via `tpm_provisioner` + `vtpm-to-svsm-blk`), register it,
 verify the result on disk, and print the exact commands to continue manually
 into the guest-boot leg.
 
-Trustee's `feature/anti-replay-vtpm` and `kbs-softhsm` branches are no longer
-merged on the fly -- they're merged once, with the anti-replay
-Dockerfile/`config_resource.toml` patches committed directly on top, into a
-single branch: `feature/anti-replay-container`, pushed to the
-`armenon-rh/trustee` fork. The harness just checks that branch out like any
-other (`config.TRUSTEE_BRANCH`). Override `TRUSTEE_REPO_URL` with a local path
-if you want to build from uncommitted local changes instead:
+The anti-replay work (the merged `feature/anti-replay-vtpm` + `kbs-softhsm`
+branches, the anti-replay Dockerfile/`config_resource.toml` patches, and the
+`fs_update_counter` anti-splice enforcement) lives on a single branch:
+`splice_attack`, pushed to the `armenon-rh` forks. The harness just checks
+those branches out (`config.TRUSTEE_BRANCH` and friends). Override
+`TRUSTEE_REPO_URL` with a local path if you want to build from uncommitted
+local changes instead:
 
 ```bash
 export TRUSTEE_REPO_URL=/home/armenon/workdir/git/codebase/projects/trustee
@@ -22,7 +22,7 @@ export TRUSTEE_REPO_URL=/home/armenon/workdir/git/codebase/projects/trustee
 ## What this deliberately does NOT automate
 
 Booting SVSM against the provisioned image stays a manual step, run by hand
-following [`KBS-SVSM.md`](https://github.com/armenon-rh/svsm/blob/feature/anti-replay/Documentation/docs/developer/KBS-SVSM.md)'s
+following [`KBS-SVSM.md`](https://github.com/armenon-rh/svsm/blob/splice_attack/Documentation/docs/developer/KBS-SVSM.md)'s
 aproxy/`launch_guest.sh` steps (`manual_boot_setup.py` prints the exact
 commands for you, filled in with the actual values from that run -- note that
 doc currently has a stale `--protocol kbs`; use `trustee-kbs`, see the
@@ -47,8 +47,8 @@ cd anti-replay-e2e
 ```
 
 Cloning uses plain HTTPS URLs (see `config.py`) against the public
-`armenon-rh` forks (trustee, vtpm-to-svsm-blk, tpm_provisioner) and
-`coconut-svsm/cocoon-tpm` -- no SSH keys needed. `podman` and `cargo` must be
+`armenon-rh` forks (trustee, cocoon-tpm, vtpm-to-svsm-blk,
+tpm_provisioner) -- no SSH keys needed. `podman` and `cargo` must be
 installed; no SEV-SNP/TDX hardware is needed for anything this script runs.
 No Python dependencies beyond the standard library.
 
